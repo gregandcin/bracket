@@ -4,6 +4,7 @@ from bracket.logic.ranking.calculation import recalculate_ranking_for_stage_item
 from bracket.logic.scheduling.elimination import (
     build_single_elimination_stage_item,
     get_number_of_rounds_to_create_single_elimination,
+    build_double_elimination_stage_item,
 )
 from bracket.logic.scheduling.round_robin import (
     build_round_robin_stage_item,
@@ -34,6 +35,9 @@ async def create_rounds_for_new_stage_item(
             rounds_count = get_number_of_rounds_to_create_round_robin(stage_item.team_count)
         case StageType.SINGLE_ELIMINATION:
             rounds_count = get_number_of_rounds_to_create_single_elimination(stage_item.team_count)
+        case StageType.DOUBLE_ELIMINATION:
+            # Double elimination creates custom rounds inside its builder
+            return None
         case StageType.SWISS:
             return None
         case other:
@@ -59,6 +63,8 @@ async def build_matches_for_stage_item(stage_item: StageItem, tournament_id: Tou
             await build_round_robin_stage_item(tournament_id, stage_item_with_rounds)
         case StageType.SINGLE_ELIMINATION:
             await build_single_elimination_stage_item(tournament_id, stage_item_with_rounds)
+        case StageType.DOUBLE_ELIMINATION:
+            await build_double_elimination_stage_item(tournament_id, stage_item_with_rounds)
         case StageType.SWISS:
             return None
 
@@ -67,6 +73,9 @@ async def build_matches_for_stage_item(stage_item: StageItem, tournament_id: Tou
                 400, f"Cannot automatically create matches for stage type {stage_item.type}"
             )
 
+    # For Double Elimination we created rounds inside the builder; refresh before recalculating
+    if stage_item.type is StageType.DOUBLE_ELIMINATION:
+        stage_item_with_rounds = await get_stage_item(tournament_id, stage_item.id)
     await recalculate_ranking_for_stage_item(tournament_id, stage_item_with_rounds)
 
 

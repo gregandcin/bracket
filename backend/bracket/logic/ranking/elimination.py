@@ -42,11 +42,19 @@ def get_inputs_to_update_in_subsequent_elimination_rounds(
             updated_inputs[0] = affected_matches[
                 subsequent_match.stage_item_input1_winner_from_match_id
             ].get_winner()
+        if getattr(subsequent_match, "stage_item_input1_loser_from_match_id", None) in affected_matches:
+            updated_inputs[0] = affected_matches[
+                subsequent_match.stage_item_input1_loser_from_match_id
+            ].get_loser()
 
         if subsequent_match.stage_item_input2_winner_from_match_id in affected_matches:
             updated_inputs[1] = affected_matches[
                 subsequent_match.stage_item_input2_winner_from_match_id
             ].get_winner()
+        if getattr(subsequent_match, "stage_item_input2_loser_from_match_id", None) in affected_matches:
+            updated_inputs[1] = affected_matches[
+                subsequent_match.stage_item_input2_loser_from_match_id
+            ].get_loser()
 
         if original_inputs != updated_inputs:
             input_ids = [input_.id if input_ else None for input_ in updated_inputs]
